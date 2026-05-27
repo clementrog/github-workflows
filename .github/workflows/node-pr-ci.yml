@@ -1,0 +1,27 @@
+name: node-pr-ci
+
+# Reusable PR CI recipe. Callers must expose an `npm run ci:pr` script.
+# This workflow only runs `npm ci && npm run ci:pr` — each repo decides what ci:pr means.
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node version passed to actions/setup-node.
+        type: string
+        default: "20.19.0"
+      runs-on:
+        description: Runner label.
+        type: string
+        default: ubuntu-latest
+
+jobs:
+  ci:
+    runs-on: ${{ inputs.runs-on }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm run ci:pr
